@@ -5,8 +5,8 @@ plugins {
 repositories {
   mavenCentral()
 }
-val kotestVersion: String by project
-val implementation by configurations
+val kotestVersion: String = project.property("kotestVersion") as String
+val implementation= project.configurations.implementation
 
 dependencies {
   implementation(kotlin("stdlib-jdk8"))

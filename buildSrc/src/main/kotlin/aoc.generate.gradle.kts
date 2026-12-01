@@ -1,4 +1,4 @@
-val author: String by project
+val author = project.property("author") as String
 
 tasks {
   register("generateNextDay") {
