@@ -17,4 +17,4 @@ fun BufferedReader.toCoordinateMap() = toSpecializedCoordinateMap { char -> char
 
 fun BufferedReader.rawMaze() = lineSequence().toList()
 
-fun <T: Number> Sequence<T>.toFrequencyMap() = groupingBy { it }.eachCount()
+fun <T> Sequence<T>.toFrequencyMap() = groupingBy { it }.eachCount()
