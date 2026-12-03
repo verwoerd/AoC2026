@@ -1,8 +1,9 @@
-val author = project.property("author") as String
-
 tasks {
   register("generateNextDay") {
     group = "aoc"
-    actions = listOf(Action { DayGenerator.createNextDay(project.projectDir, author) })
+    val baseDir = project.layout.projectDirectory.asFile
+    val author = project.property("author") as String
+
+    doLast { DayGenerator.createNextDay(baseDir, author) }
   }
 }
