@@ -1,10 +1,12 @@
+@file:Suppress("unused")
+
 import kotlin.math.abs
 
 /**
  * @author verwoerd
  * @since 3-12-2019
  */
-data class Coordinate(val x: Int, val y: Int) : Comparable<Coordinate> {
+value class Coordinate(val x: Int, val y: Int) : Comparable<Coordinate> {
   override fun compareTo(other: Coordinate): Int = when (val result = y.compareTo(other.y)) {
     0 -> x.compareTo(other.x)
     else -> result
@@ -20,7 +22,6 @@ data class Coordinate(val x: Int, val y: Int) : Comparable<Coordinate> {
   infix fun plusX(i: Number): Coordinate = plus(Coordinate(i.toInt(), 0))
   fun mod(other: Coordinate): Coordinate  = Coordinate(x.mod(other.x), y.mod(other.y))
 }
-
 
 val xIncrement = Coordinate(1, 0)
 val yIncrement = Coordinate(0, 1)
@@ -39,8 +40,8 @@ fun <V> Map<Coordinate, V>.yRange() = keys.minByOrNull { it.y }!!.y to keys.maxB
 fun <V> Map<Coordinate, V>.xRange() = keys.minByOrNull { it.x }!!.x to keys.maxByOrNull { it.x }!!.x
 
 fun <V> Map<Coordinate, V>.printMap(seperater: String = "", transform: (V?) -> CharSequence) {
-  val (xStart, xEnd) = xRange()
-  val (yStart, yEnd) = yRange()
+  val [xStart, xEnd] = xRange()
+  val [yStart, yEnd] = yRange()
   println((yStart..yEnd).joinToString("\n") {y ->
     (xStart..xEnd).joinToString(seperater) {x-> "${transform(get(Coordinate(x,y)))}" }
   })

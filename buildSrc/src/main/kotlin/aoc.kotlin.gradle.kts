@@ -15,3 +15,9 @@ dependencies {
   implementation("io.kotest:kotest-assertions-core:$kotestVersion")
   implementation("io.kotest:kotest-property:$kotestVersion")
 }
+
+kotlin {
+  compilerOptions {
+    freeCompilerArgs.add("-Xfull-value-classes")
+  }
+}

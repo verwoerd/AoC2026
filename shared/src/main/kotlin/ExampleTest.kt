@@ -5,7 +5,7 @@ import java.io.BufferedReader
 abstract class ExampleTest(examples: Int, part: Int, func: (BufferedReader) -> Any) : FreeSpec(
   {
     "Part $part" - {
-      (1..examples).map {
+      (1..examples).forEach {
         "test $it" {
           val input = this::class.java.getResourceAsStream("/part$part/example$it.input")!!.bufferedReader()
           val output = this::class.java.getResourceAsStream("/part$part/example$it.output")!!.bufferedReader().readText()

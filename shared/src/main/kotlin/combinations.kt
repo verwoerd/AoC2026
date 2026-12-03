@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 /**
  * @author verwoerd
  * @since 07-11-20
