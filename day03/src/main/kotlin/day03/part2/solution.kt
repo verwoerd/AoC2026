@@ -1,6 +1,6 @@
 package day03.part2
 
-import Coordinate
+import day03.part1.hasTree
 import toCoordinateMap
 import xRange
 import yRange
@@ -14,30 +14,17 @@ fun day03Part2(input: BufferedReader): Any {
   val maze = input.toCoordinateMap().withDefault { '.' }
   val (xMin, xMax) = maze.xRange()
   val (yMin, yMax) = maze.yRange()
-  var count = 0
-  for (x in xMin..xMax) {
-    for (y in yMin..yMax) {
-      if (maze.getValue(Coordinate(x, y)) == '.') continue
-      for (w in y downTo yMin) {
-        for (z in x + 1..xMax) {
-          if (maze.getValue(Coordinate(z, w)) == '.') continue
 
-          val xDistance = z - x
-          val yDistance = y - w
-          if (maze.getValue(Coordinate(x + yDistance, y + xDistance)) == '#' && maze.getValue(
-              Coordinate(
-                z + yDistance,
-                w + xDistance
-              )
-            ) == '#'
-          ) {
-            count++
-          }
+  return (xMin..xMax).sumOf { x ->
+    (yMin..yMax).sumOf { y ->
+      if (!maze.hasTree(x, y)) return@sumOf 0
+      (y downTo yMin).sumOf { w ->
+        (x + 1..xMax).count { z ->
+          val dx = z - x
+          val dy = y - w
+          maze.hasTree(z, w) && maze.hasTree(x + dy, y + dx) && maze.hasTree(z + dy, w + dx)
         }
       }
-
-
     }
   }
-  return count
 }

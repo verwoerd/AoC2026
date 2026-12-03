@@ -14,18 +14,16 @@ fun day03Part1(input: BufferedReader): Any {
   val maze = input.toCoordinateMap().withDefault { '.' }
   val (xMin, xMax) = maze.xRange()
   val (yMin, yMax) = maze.yRange()
-  var count = 0
-  for (x in xMin..xMax) {
-    for (y in yMin..yMax) {
-      if (maze.getValue(Coordinate(x, y)) == '.') continue
-      for (z in x + 1..xMax) {
-        if (maze.getValue(Coordinate(z, y)) == '.') continue
-        val distance = z - x
-        if (maze.getValue(Coordinate(x, y + distance)) == '#' && maze.getValue(Coordinate(z, y + distance)) == '#') {
-          count++
-        }
+
+  return (xMin..xMax).sumOf { x->
+    (yMin..yMax).sumOf { y->
+      if(!maze.hasTree(x,y)) return@sumOf 0
+      (x+1..xMax).count {z->
+        val distance = z-x
+        maze.hasTree(z,y) && maze.hasTree(x, y+distance)&& maze.hasTree(z, y+distance)
       }
     }
   }
-  return count
 }
+
+fun Map<Coordinate, Char>.hasTree(x:Int, y:Int) = getValue(Coordinate(x, y)) == '#'
