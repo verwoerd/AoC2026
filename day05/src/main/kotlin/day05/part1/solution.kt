@@ -7,11 +7,11 @@ import java.io.BufferedReader
  * @since 05/12/2026
  */
 fun day05Part1(input: BufferedReader): Any {
-  val buttons = input.readLine().split(" ").map { Button.parse(it) }
+  val buttons = input.readLine().split(" ").map(Button::parse)
   return buttons.calculateOptions(0L, 3).sum()
 }
 
-val cache = mutableMapOf<Pair<Button, Long>, Long>()
+private val cache = mutableMapOf<Pair<Button, Long>, Long>()
 fun List<Button>.calculateOptions(startValue: Long, iterations: Int): Set<Long> {
   if (iterations == 0) return setOf(startValue)
   return flatMap { button ->
@@ -55,10 +55,10 @@ value class Button(val operation: ButtonOperation, val left: Int = -1, val right
 }
 
 enum class ButtonOperation(val execute: (Long, Int, Int) -> Long) {
-  APPEND({ input, value, _ -> "$input$value".toLong() }), MULTIPLY({ input, value, _ -> input * value }), DIVIDE({ input, value, _ -> input / value }), REPLACE(
-    { input, left, right -> "$input".replace('0' + left, '0' + right).toLong() }),
+  APPEND({ input, value, _ -> input*10+value}),
+  MULTIPLY({ input, value, _ -> input * value }),
+  DIVIDE({ input, value, _ -> input / value }),
+  REPLACE(    { input, left, right -> "$input".replace(left.digitToChar(), right.digitToChar()).toLong() }),
   OCTAL({ input, _, _ -> input.toString(8).toLong() }),
-  BACKSPACE({ input, _, _ ->
-    if(input < 10) 0 else input.toString().dropLast(1).toLong()
-  });
+  BACKSPACE({ input, _, _ -> input / 10 });
 }
