@@ -1,7 +1,8 @@
 package day06.part2
 
 import Coordinate
-import manhattanDistance
+import day06.part1.corners
+import day06.part1.readGraph
 import java.io.BufferedReader
 
 /**
@@ -9,51 +10,33 @@ import java.io.BufferedReader
  * @since 06/12/2026
  */
 fun day06Part2(input: BufferedReader): Any {
-  val map = input.lineSequence().associate { line ->
-    val [key, value] = line.split("-")
-    key.toInt() to value.split(",").map { it.toInt() }.toMutableSet()
-  }.toMutableMap()
-  map.keys.toList().forEach { key ->
-    val connected = map[key]!!
-    connected.forEach { value -> map.getOrPut(value) { mutableSetOf() }.add(key) }
-  }
-  val corners =  map.filter { it.value.size == 2 }.keys.toList()
-  require(corners.size == 4) {"can't find the corners, is this really a  square grid?"}
+  val map = input.readGraph()
+  val corners = map.corners()
   // first make a coordinate system based on the corners
-  val distanceMap0 = map.bfsDistances(corners.first())
-  val [corner1, corner2, _] = corners.drop(1).sortedBy { distanceMap0[it]!! }
-  val distanceMap1 = map.bfsDistances(corner1)
-  val distanceMap2 = map.bfsDistances(corner2)
-  val width = distanceMap0[corner1]!!+1
-  val height = distanceMap0[corner2]!!+1
+  val distanceFromOrigin = map.bfsDistances(corners.first())
+  val [cornerX, cornerY] = corners.drop(1).sortedBy { distanceFromOrigin.getValue(it) }
+  val distanceFromX = map.bfsDistances(cornerX)
+  val distanceFromY = map.bfsDistances(cornerY)
+  val width = distanceFromOrigin.getValue(cornerX) + 1
+  val height = distanceFromOrigin.getValue(cornerY) + 1
+
   // calculate the coordinates on our own system
-  fun x(n:Int):Int = (distanceMap0[n]!! - distanceMap1[n]!! + width - 1)/2
-  fun y(n:Int):Int = (distanceMap0[n]!! - distanceMap2[n]!! + height - 1)/2
+  fun x(n: Int) = (distanceFromOrigin.getValue(n) - distanceFromX.getValue(n) + width - 1) / 2
+  fun y(n: Int) = (distanceFromOrigin.getValue(n) - distanceFromY.getValue(n) + height - 1) / 2
 
   // Anchors, don't make a typo here....
-  val anchors = listOf(1 to Coordinate(47,30),
-    2 to Coordinate(29,59),
-    3 to Coordinate(56,35))
+  val anchors = listOf(
+    1 to Coordinate(47, 30),
+    2 to Coordinate(29, 59),
+    3 to Coordinate(56, 35),
+  )
 
-  val cornerCoordinate = anchors.first().first.let { it -> Coordinate(x(it),y(it) ) }
-  val cornerBase = anchors.first().second
+  val anchorNode = anchors.first().first
+  val anchorGrid = Coordinate(x(anchorNode), y(anchorNode))
+  val anchorActual = anchors.first().second
+  val transform = transformations(anchorGrid, anchorActual, ::x, ::y)
+    .first { transform -> anchors.all { [node, expected] -> transform(node) == expected } }
 
-  // make all possible transformations to map the coordinate system and calculte the coordinate
-  val transform = sequence {
-    listOf(true,false).forEach { xAxisRight ->
-      listOf(1,-1).forEach { xFactor ->
-        listOf(1,-1).forEach { yFactor ->
-          val bx = if (xAxisRight) xFactor*cornerCoordinate.x else yFactor*cornerCoordinate.y
-          val by = if(xAxisRight) yFactor*cornerCoordinate.y else xFactor*cornerCoordinate.x
-          yield { n: Int ->
-            val [c, r] = x(n) to y(n)
-            val [gx, gy] = if (xAxisRight) xFactor * c to yFactor * r else yFactor * r to xFactor * c
-            Coordinate(cornerBase.x + gx - bx, cornerBase.y + gy - by)
-          }
-        }
-      }
-    }
-  }.firstOrNull { f -> anchors.all { [n,expected] -> f(n) == expected }}!!
   return transform(2026).let { "${it.x},${it.y}" }
 }
 
@@ -66,11 +49,34 @@ fun Map<Int, Set<Int>>.bfsDistances(start: Int): Map<Int, Int> {
   while (queue.isNotEmpty()) {
     val current = queue.removeFirst()
     getValue(current).asSequence().filter { it !in distance }.forEach {
-      distance[it] = distance.getValue(current)+1
+      distance[it] = distance.getValue(current) + 1
       queue.add(it)
     }
   }
   return distance
 }
 
-//30,40 wrong
+private fun transformations(
+  anchorGrid: Coordinate,
+  anchorActual: Coordinate,
+  gridX: (Int) -> Int,
+  gridY: (Int) -> Int,
+): Sequence<(Int) -> Coordinate> =
+  sequenceOf(false, true).flatMap { axesSwapped ->
+    sequenceOf(1, -1).flatMap { xSign ->
+      sequenceOf(1, -1).map { ySign ->
+        val anchorOffset = anchorGrid.orient(axesSwapped, xSign, ySign)
+        return@map { node ->
+          val grid = Coordinate(gridX(node), gridY(node)).orient(axesSwapped, xSign, ySign)
+          anchorActual + grid - anchorOffset
+        }
+      }
+    }
+  }
+
+private fun Coordinate.orient(axesSwapped: Boolean, xSign: Int, ySign: Int): Coordinate =
+  if (axesSwapped) {
+    Coordinate(ySign * y, xSign * x)
+  } else {
+    Coordinate(xSign * x, ySign * y)
+  }

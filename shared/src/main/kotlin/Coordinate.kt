@@ -66,7 +66,7 @@ fun adjacentCircularCoordinates(origin: Coordinate) = sequenceOf(
 )
 
 fun Coordinate.isInRange(start: Coordinate, endInclusive: Coordinate) =
-  x >= start.x && y >= start.x && x <= endInclusive.x && y <= endInclusive.y
+  x >= start.x && y >= start.y && x <= endInclusive.x && y <= endInclusive.y
 
 enum class FourDirections(private val direction: Coordinate) {
   DOWN(Coordinate(0, -1)),

@@ -1,6 +1,5 @@
 package day06.part1
 
-import priorityQueueOf
 import java.io.BufferedReader
 
 /**
@@ -8,30 +7,50 @@ import java.io.BufferedReader
  * @since 06/12/2026
  */
 fun day06Part1(input: BufferedReader): Any {
-  val map = input.lineSequence().associate { line ->
+  val map = input.readGraph()
+  val corners = map.corners()
+  return map.findFarthestNode(corners)
+}
+
+fun BufferedReader.readGraph(): Map<Int, Set<Int>> {
+  val map = lineSequence().associate { line ->
     val [key, value] = line.split("-")
-    key.toLong() to value.split(",").map { it.toLong() }.toMutableSet()
+    key.toInt() to value.split(",").map { it.toInt() }.toMutableSet()
   }.toMutableMap()
   map.keys.toList().forEach { key ->
     val connected = map[key]!!
     connected.forEach { value -> map.getOrPut(value) { mutableSetOf() }.add(key) }
   }
+  return map
+}
 
-  val corners =  map.filter { it.value.size == 2 }
-  require(corners.size == 4) {"can't find the corners, is this really a  square grid?"}
-  val seen = mutableSetOf<Long>()
-  val queue = priorityQueueOf(Comparator<Pair<Long, Int>>(){x,y -> x.second.compareTo(y.second)})
-  corners.keys.map{it to 0}.toCollection(queue)
-  var best = -1L
-  var distance  = -1
+fun Map<Int, Set<Int>>.corners(): List<Int> =
+  filterValues { it.size == 2 }.keys.toList().also {
+    require(it.size == 4) { "can't find the corners, is this really a  square grid?" }
+  }
+
+fun Map<Int, Set<Int>>.findFarthestNode(starts: Iterable<Int>): Int {
+  val distances = IntArray(keys.max() + 1) { -1 }
+  val queue = ArrayDeque<Int>()
+
+  starts.forEach {
+    distances[it] = 0
+    queue += it
+  }
+
+  var best = starts.first()
+
   while (queue.isNotEmpty()) {
-    val [current,dist] = queue.poll()
-    if(!seen.add(current)) continue
-    if(dist > distance) {
-      best = current
-      distance = dist
-    }
-    map[current]!!.filter { it !in seen }.map { it to dist+1 }.toCollection(queue)
+    val current = queue.removeFirst()
+    best = current
+
+    val nextDistance = distances[current] + 1
+    getValue(current).asSequence()
+      .filter { distances[it] == -1 }
+      .forEach {
+        distances[it] = nextDistance
+        queue += it
+      }
   }
   return best
 }
