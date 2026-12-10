@@ -130,8 +130,8 @@ enum class FourDirectionFlipped(private val direction: Coordinate) {
 
 
 fun <V> Map<Coordinate, V>.getRange(): CoordinateRange {
-  val [xStart, yEnd] = xRange()
-  val [yStart, xEnd] = yRange()
+  val [xStart, xEnd] = xRange()
+  val [yStart, yEnd] = yRange()
   return CoordinateRange(xStart, yStart, xEnd, yEnd)
 }
 
@@ -151,4 +151,6 @@ value class CoordinateRange(
     get() = yEnd - yStart + 1
 
   fun getIndex(c: Coordinate) = (c.x - xStart) + (c.y - yStart) * width
+
+  operator fun contains(c: Coordinate) = c.x in xRange && c.y in yRange
 }
